@@ -92,6 +92,10 @@
                         <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Rentabilidade Comparada</h2>
                         <div class="flex items-center space-x-2">
                              <div id="loader" class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-6 w-6" style="display: none;"></div>
+                             <!-- **BOTÃO ATUALIZADO** -->
+                             <button id="refresh-btn" type="button" class="bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-600 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm px-4 py-2 font-medium">
+                                Atualizar
+                             </button>
                             <select id="time-range" class="block w-full border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
                                 <option value="30">Últimos 30 dias</option>
                                 <option value="90">Últimos 90 dias</option>
@@ -122,7 +126,6 @@
                 </div>
                 <div class="ml-4 flex-grow">
                     <h3 class="text-lg font-bold text-gray-800 dark:text-white">Aviso</h3>
-                    <!-- **ALTERAÇÃO AQUI**: trocado <p> por <div> para acomodar múltiplas mensagens -->
                     <div id="alert-message-container" class="text-sm text-gray-600 dark:text-gray-400 mt-2 space-y-2"></div>
                 </div>
             </div>
@@ -142,10 +145,10 @@
         const timeRangeSelect = document.getElementById('time-range');
         const loader = document.getElementById('loader');
         const summaryDiv = document.getElementById('summary');
+        const refreshBtn = document.getElementById('refresh-btn');
         
         const customAlert = document.getElementById('custom-alert');
         const alertBox = document.getElementById('alert-box');
-        // **ALTERAÇÃO AQUI**: ID do container da mensagem de alerta
         const alertMessageContainer = document.getElementById('alert-message-container');
         const closeAlertBtn = document.getElementById('close-alert-btn');
 
@@ -179,7 +182,6 @@
         let chartInstance = null;
         
         // --- LÓGICA DO ALERTA CUSTOMIZADO ---
-        // **ALTERAÇÃO AQUI**: Função agora aceita um array de mensagens
         function showCustomAlert(messages) {
             alertMessageContainer.innerHTML = messages.map(msg => `<p>${msg}</p>`).join('');
             customAlert.classList.remove('hidden');
@@ -457,15 +459,12 @@
 
             const [ibovHist, ...assetResponses] = await Promise.all([ibovDataPromise, ...assetDataPromises]);
             
-            // **NOVA LÓGICA DE VERIFICAÇÃO DE ERROS**
             const alertMessages = [];
             
-            // Verifica falha no Ibovespa
             if (!ibovHist || ibovHist.length === 0) {
                 alertMessages.push("Não foi possível carregar os dados do benchmark Ibovespa.");
             }
 
-            // Verifica falha nos ativos da carteira
             const failedTickers = [];
             assetResponses.forEach((response, index) => {
                 if (!response || response.length === 0) {
@@ -477,7 +476,6 @@
                 alertMessages.push(`Não foi possível carregar os dados para os seguintes ativos: ${failedTickers.join(', ')}. Eles não serão considerados no cálculo.`);
             }
 
-            // Exibe o alerta se houver alguma mensagem
             if (alertMessages.length > 0) {
                 showCustomAlert(alertMessages);
             }
@@ -546,6 +544,7 @@
             
             addAssetBtn.addEventListener('click', handleAddAsset);
             timeRangeSelect.addEventListener('change', updateUI);
+            refreshBtn.addEventListener('click', updateUI);
 
             closeAlertBtn.addEventListener('click', hideCustomAlert);
             customAlert.addEventListener('click', (event) => {
