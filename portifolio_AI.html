@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Portfólio de Investimentos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Configuração do Tailwind para modo escuro baseado em classe
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .loader {
+            border-top-color: #3498db;
+            -webkit-animation: spin 1s linear infinite;
+            animation: spin 1s linear infinite;
+        }
+        @-webkit-keyframes spin {
+            0% { -webkit-transform: rotate(0deg); }
+            100% { -webkit-transform: rotate(360deg); }
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        #custom-alert {
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-300 transition-colors duration-300">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        <!-- Cabeçalho -->
+        <header class="mb-8 flex justify-between items-center">
+            <div>
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">Meu Portfólio de Investimentos</h1>
+                <p class="text-gray-600 dark:text-gray-400 mt-2">Acompanhe a rentabilidade da sua carteira e compare com o Ibovespa.</p>
+            </div>
+            <button id="theme-toggle" type="button" class="text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5">
+                <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+            </button>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Coluna de Ativos e Adição -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Seção para Adicionar Ativos -->
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Adicionar Ativo</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="asset-ticker" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Ticker do Ativo</label>
+                            <input type="text" id="asset-ticker" class="mt-1 block w-full border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Ex: PETR4, MGLU3">
+                        </div>
+                        <div>
+                            <label for="asset-quantity" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Quantidade</label>
+                            <input type="number" id="asset-quantity" class="mt-1 block w-full border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Ex: 100">
+                        </div>
+                        <div>
+                            <label for="asset-date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Data da Compra</label>
+                            <input type="date" id="asset-date" class="mt-1 block w-full border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                        </div>
+                        <button id="add-asset-btn" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 font-medium">
+                            Adicionar Ativo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Seção de Ativos na Carteira -->
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Minha Carteira</h2>
+                    <div id="portfolio-list" class="space-y-3 max-h-96 overflow-y-auto">
+                        <p class="text-gray-500 dark:text-gray-400">Nenhum ativo na carteira ainda.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna do Gráfico e Resumo -->
+            <div class="lg:col-span-2">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Rentabilidade Comparada</h2>
+                        <div class="flex items-center space-x-2">
+                             <div id="loader" class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-6 w-6" style="display: none;"></div>
+                            <select id="time-range" class="block w-full border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                <option value="30">Últimos 30 dias</option>
+                                <option value="90">Últimos 90 dias</option>
+                                <option value="180">Últimos 6 meses</option>
+                                <option value="365" selected>Último Ano</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="h-96">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                     <div id="summary" class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-center">
+                        <!-- Resumos de performance serão preenchidos aqui -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Caixa de Alerta Customizada -->
+    <div id="custom-alert" class="fixed inset-0 bg-black bg-opacity-60 items-center justify-center hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-11/12 md:max-w-md mx-auto transform transition-all scale-95 opacity-0" id="alert-box">
+            <div class="flex items-start">
+                <div class="flex-shrink-0">
+                     <svg class="h-6 w-6 text-yellow-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <div class="ml-4 flex-grow">
+                    <h3 class="text-lg font-bold text-gray-800 dark:text-white">Aviso</h3>
+                    <!-- **ALTERAÇÃO AQUI**: trocado <p> por <div> para acomodar múltiplas mensagens -->
+                    <div id="alert-message-container" class="text-sm text-gray-600 dark:text-gray-400 mt-2 space-y-2"></div>
+                </div>
+            </div>
+            <div class="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
+                <button type="button" id="close-alert-btn" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">
+                    Entendido
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <script type="module">
+        // --- CONFIGURAÇÃO INICIAL ---
+        const addAssetBtn = document.getElementById('add-asset-btn');
+        const portfolioList = document.getElementById('portfolio-list');
+        const timeRangeSelect = document.getElementById('time-range');
+        const loader = document.getElementById('loader');
+        const summaryDiv = document.getElementById('summary');
+        
+        const customAlert = document.getElementById('custom-alert');
+        const alertBox = document.getElementById('alert-box');
+        // **ALTERAÇÃO AQUI**: ID do container da mensagem de alerta
+        const alertMessageContainer = document.getElementById('alert-message-container');
+        const closeAlertBtn = document.getElementById('close-alert-btn');
+
+        // --- LÓGICA DO TEMA (MODO ESCURO) ---
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+        const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+
+        function updateThemeIcon(isDarkMode) {
+            themeToggleDarkIcon.classList.toggle('hidden', !isDarkMode);
+            themeToggleLightIcon.classList.toggle('hidden', isDarkMode);
+        }
+
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            updateThemeIcon(true);
+        } else {
+            document.documentElement.classList.remove('dark');
+            updateThemeIcon(false);
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            const isDarkMode = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('color-theme', isDarkMode ? 'dark' : 'light');
+            updateThemeIcon(isDarkMode);
+            updateUI();
+        });
+
+
+        let portfolio = [];
+        let chartInstance = null;
+        
+        // --- LÓGICA DO ALERTA CUSTOMIZADO ---
+        // **ALTERAÇÃO AQUI**: Função agora aceita um array de mensagens
+        function showCustomAlert(messages) {
+            alertMessageContainer.innerHTML = messages.map(msg => `<p>${msg}</p>`).join('');
+            customAlert.classList.remove('hidden');
+            customAlert.classList.add('flex');
+            setTimeout(() => {
+                alertBox.classList.remove('scale-95', 'opacity-0');
+                alertBox.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function hideCustomAlert() {
+            alertBox.classList.add('scale-95', 'opacity-0');
+            alertBox.classList.remove('scale-100', 'opacity-100');
+            setTimeout(() => {
+                customAlert.classList.add('hidden');
+                customAlert.classList.remove('flex');
+            }, 200);
+        }
+
+        // --- LÓGICA DO GRÁFICO ---
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+
+        function createOrUpdateChart(labels, datasets) {
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const isDarkMode = document.documentElement.classList.contains('dark');
+            const textColor = isDarkMode ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.7)';
+            const gridColor = isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            type: 'time',
+                            time: {
+                                unit: 'month',
+                                tooltipFormat: 'dd/MM/yyyy'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Data',
+                                color: textColor
+                            },
+                            ticks: {
+                                color: textColor
+                            },
+                            grid: {
+                                color: gridColor
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Rentabilidade (%)',
+                                color: textColor
+                            },
+                            ticks: {
+                                color: textColor,
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            },
+                            grid: {
+                                color: gridColor
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: textColor
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += context.parsed.y.toFixed(2) + '%';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- LÓGICA DA CARTEIRA ---
+        async function handleAddAsset() {
+            const tickerInput = document.getElementById('asset-ticker');
+            const quantityInput = document.getElementById('asset-quantity');
+            const dateInput = document.getElementById('asset-date');
+            
+            [tickerInput, quantityInput, dateInput].forEach(el => el.classList.remove('border-red-500'));
+
+            const ticker = tickerInput.value.trim().toUpperCase();
+            const quantity = parseInt(quantityInput.value);
+            const purchaseDate = dateInput.value;
+
+            let hasError = false;
+            if (!ticker) {
+                tickerInput.classList.add('border-red-500'); hasError = true;
+            }
+            if (!quantity || quantity <= 0) {
+                quantityInput.classList.add('border-red-500'); hasError = true;
+            }
+             if (!purchaseDate) {
+                dateInput.classList.add('border-red-500'); hasError = true;
+            }
+
+            if (hasError) {
+                console.warn('Por favor, preencha todos os campos corretamente.');
+                return;
+            }
+
+            const newAsset = { id: Date.now(), ticker, quantity, purchaseDate };
+            portfolio.push(newAsset);
+            
+            tickerInput.value = '';
+            quantityInput.value = '';
+            dateInput.value = '';
+
+            await updateUI();
+        }
+
+        function renderPortfolio() {
+            portfolioList.innerHTML = '';
+            if (portfolio.length === 0) {
+                portfolioList.innerHTML = '<p class="text-gray-500 dark:text-gray-400">Nenhum ativo na carteira ainda.</p>';
+                return;
+            }
+
+            portfolio.forEach(asset => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center bg-gray-50 dark:bg-gray-700/50 p-3 rounded-md';
+                div.innerHTML = `
+                    <div>
+                        <p class="font-semibold text-gray-900 dark:text-white">${asset.ticker}</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">${asset.quantity} unidades - ${new Date(asset.purchaseDate + 'T03:00:00Z').toLocaleDateString('pt-BR')}</p>
+                    </div>
+                    <button data-id="${asset.id}" class="remove-asset-btn text-red-500 hover:text-red-700 font-bold text-xl leading-none">&times;</button>
+                `;
+                portfolioList.appendChild(div);
+            });
+            
+            document.querySelectorAll('.remove-asset-btn').forEach(btn => {
+               btn.addEventListener('click', handleRemoveAsset);
+            });
+        }
+        
+        async function handleRemoveAsset(event) {
+            const assetId = parseInt(event.target.dataset.id);
+            portfolio = portfolio.filter(asset => asset.id !== assetId);
+            await updateUI();
+        }
+
+        // --- LÓGICA DE BUSCA DE DADOS E CÁLCULO ---
+
+        async function fetchData(ticker, startDate, endDate) {
+            const formattedTicker = ticker.toUpperCase() === '^BVSP' ? ticker : `${ticker.toUpperCase()}.SA`;
+            const startTimestamp = Math.floor(startDate.getTime() / 1000);
+            const endTimestamp = Math.floor(endDate.getTime() / 1000);
+            const yahooUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${formattedTicker}?period1=${startTimestamp}&period2=${endTimestamp}&interval=1d&events=history`;
+            const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(yahooUrl)}`;
+
+            try {
+                const response = await fetch(proxyUrl);
+                if (!response.ok) {
+                    throw new Error(`Erro na API do Yahoo via proxy: ${response.statusText}`);
+                }
+                const data = await response.json();
+                
+                if (data.chart.error || !data.chart.result[0].timestamp) {
+                    throw new Error(`Erro do Yahoo Finance: ${data.chart.error?.description || 'Dados históricos não encontrados.'}`);
+                }
+
+                const result = data.chart.result[0];
+                const timestamps = result.timestamp;
+                const prices = result.indicators.quote[0].close;
+
+                const historicalData = timestamps.map((ts, index) => ({
+                    date: ts,
+                    price: prices[index]
+                })).filter(d => d.price !== null);
+
+                return historicalData;
+
+            } catch (error) {
+                console.error(`Falha ao buscar dados para ${ticker}:`, error);
+                return []; 
+            }
+        }
+        
+        function calculatePerformance(historicalData) {
+            if (!historicalData || historicalData.length < 1) return [];
+            
+            const initialPrice = historicalData[0].price;
+            
+            return historicalData.map(point => {
+                const currentDate = new Date(point.date * 1000);
+                const performance = ((point.price - initialPrice) / initialPrice) * 100;
+                return { date: currentDate, value: performance };
+            });
+        }
+        
+        function calculateRecalibratedPortfolio(assetsWithPerformance) {
+            if (assetsWithPerformance.length === 0) return [];
+
+            const performanceMaps = assetsWithPerformance.map(asset => {
+                const map = new Map();
+                asset.performanceData.forEach(p => {
+                    map.set(p.date.toISOString().split('T')[0], p.value);
+                });
+                return {
+                    purchaseDate: new Date(asset.purchaseDate + 'T03:00:00Z'),
+                    map: map
+                };
+            });
+
+            const allDates = [...new Set(assetsWithPerformance.flatMap(a => a.performanceData.map(p => p.date.toISOString().split('T')[0])))].sort();
+
+            const portfolioPerformance = [];
+
+            for (const dateStr of allDates) {
+                const currentDate = new Date(dateStr + 'T03:00:00Z');
+                let dailyTotalPerformance = 0;
+                let activeAssetsCount = 0;
+
+                for (const asset of performanceMaps) {
+                    if (currentDate >= asset.purchaseDate) {
+                        if (asset.map.has(dateStr)) {
+                            dailyTotalPerformance += asset.map.get(dateStr);
+                            activeAssetsCount++;
+                        }
+                    }
+                }
+
+                if (activeAssetsCount > 0) {
+                    const averagePerformance = dailyTotalPerformance / activeAssetsCount;
+                    portfolioPerformance.push({ date: currentDate, value: averagePerformance });
+                }
+            }
+            return portfolioPerformance;
+        }
+
+        async function updateUI() {
+            loader.style.display = 'block';
+            renderPortfolio();
+
+            const days = parseInt(timeRangeSelect.value);
+            const endDate = new Date();
+            const globalStartDate = new Date();
+            globalStartDate.setDate(endDate.getDate() - days);
+
+            const ibovDataPromise = fetchData('^BVSP', globalStartDate, endDate);
+            const assetDataPromises = portfolio.map(asset => {
+                return fetchData(asset.ticker, globalStartDate, endDate);
+            });
+
+            const [ibovHist, ...assetResponses] = await Promise.all([ibovDataPromise, ...assetDataPromises]);
+            
+            // **NOVA LÓGICA DE VERIFICAÇÃO DE ERROS**
+            const alertMessages = [];
+            
+            // Verifica falha no Ibovespa
+            if (!ibovHist || ibovHist.length === 0) {
+                alertMessages.push("Não foi possível carregar os dados do benchmark Ibovespa.");
+            }
+
+            // Verifica falha nos ativos da carteira
+            const failedTickers = [];
+            assetResponses.forEach((response, index) => {
+                if (!response || response.length === 0) {
+                    failedTickers.push(portfolio[index].ticker);
+                }
+            });
+
+            if (failedTickers.length > 0) {
+                alertMessages.push(`Não foi possível carregar os dados para os seguintes ativos: ${failedTickers.join(', ')}. Eles não serão considerados no cálculo.`);
+            }
+
+            // Exibe o alerta se houver alguma mensagem
+            if (alertMessages.length > 0) {
+                showCustomAlert(alertMessages);
+            }
+
+            const ibovPerformance = calculatePerformance(ibovHist);
+
+            const assetsWithPerformance = assetResponses
+                .map((histData, index) => ({
+                    purchaseDate: portfolio[index].purchaseDate,
+                    performanceData: calculatePerformance(histData)
+                }))
+                .filter(asset => asset.performanceData.length > 0);
+
+            const portfolioPerformance = calculateRecalibratedPortfolio(assetsWithPerformance);
+
+            const labels = [...new Set([
+                ...ibovPerformance.map(p => p.date.toISOString().split('T')[0]),
+                ...portfolioPerformance.map(p => p.date.toISOString().split('T')[0])
+            ])].sort().map(d => new Date(d + 'T03:00:00Z'));
+
+            const datasets = [
+                {
+                    label: 'Minha Carteira',
+                    data: portfolioPerformance.map(p => ({ x: p.date, y: p.value })),
+                    borderColor: 'rgb(129, 140, 248)', // indigo-400
+                    backgroundColor: 'rgba(129, 140, 248, 0.5)',
+                    tension: 0.1,
+                    borderWidth: 2
+                },
+                {
+                    label: 'Ibovespa',
+                    data: ibovPerformance.map(p => ({ x: p.date, y: p.value })),
+                    borderColor: 'rgb(52, 211, 153)', // emerald-400
+                    backgroundColor: 'rgba(52, 211, 153, 0.5)',
+                    tension: 0.1,
+                    borderWidth: 1.5,
+                    borderDash: [5, 5]
+                }
+            ];
+
+            createOrUpdateChart(labels, datasets);
+            
+            const lastPortfolio = portfolioPerformance[portfolioPerformance.length-1]?.value || 0;
+            const lastIbov = ibovPerformance[ibovPerformance.length-1]?.value || 0;
+            
+            summaryDiv.innerHTML = `
+                <div class="bg-indigo-50 dark:bg-indigo-900/30 p-4 rounded-lg">
+                    <p class="text-sm text-indigo-800 dark:text-indigo-300">Carteira</p>
+                    <p class="text-2xl font-bold text-indigo-900 dark:text-indigo-200">${lastPortfolio.toFixed(2)}%</p>
+                </div>
+                <div class="bg-green-50 dark:bg-green-900/30 p-4 rounded-lg">
+                    <p class="text-sm text-green-800 dark:text-green-300">Ibovespa</p>
+                    <p class="text-2xl font-bold text-green-900 dark:text-green-200">${lastIbov.toFixed(2)}%</p>
+                </div>
+            `;
+
+            loader.style.display = 'none';
+        }
+
+        // --- INICIALIZAÇÃO ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedPortfolio = localStorage.getItem('myPortfolio');
+            if (savedPortfolio) {
+                portfolio = JSON.parse(savedPortfolio);
+            }
+            
+            addAssetBtn.addEventListener('click', handleAddAsset);
+            timeRangeSelect.addEventListener('change', updateUI);
+
+            closeAlertBtn.addEventListener('click', hideCustomAlert);
+            customAlert.addEventListener('click', (event) => {
+                if (event.target === customAlert) {
+                    hideCustomAlert();
+                }
+            });
+
+            window.addEventListener('beforeunload', () => {
+                localStorage.setItem('myPortfolio', JSON.stringify(portfolio));
+            });
+
+            updateUI();
+        });
+
+    </script>
+</body>
+</html>
