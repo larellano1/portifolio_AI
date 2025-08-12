@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Portfólio de Investimentos</title>
+    
+    <!-- Scripts e Estilos Externos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Configuração do Tailwind para modo escuro baseado em classe
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Link para seu arquivo CSS local -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-300 transition-colors duration-300">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        <!-- Cabeçalho -->
+        <header class="mb-8 flex justify-between items-center">
+            <div>
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">Meu Portfólio de Investimentos</h1>
+                <p class="text-gray-600 dark:text-gray-400 mt-2">Acompanhe a rentabilidade da sua carteira e compare com o Ibovespa.</p>
+            </div>
+            <button id="theme-toggle" type="button" class="text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5">
+                <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+            </button>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Coluna de Ativos e Adição -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Seção para Adicionar Ativos -->
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Adicionar Ativo</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="asset-ticker" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Ticker do Ativo</label>
+                            <input type="text" id="asset-ticker" class="mt-1 block w-full border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Ex: PETR4, MGLU3">
+                        </div>
+                        <div>
+                            <label for="asset-quantity" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Quantidade</label>
+                            <input type="number" id="asset-quantity" class="mt-1 block w-full border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Ex: 100">
+                        </div>
+                        <div>
+                            <label for="asset-date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Data da Compra</label>
+                            <input type="date" id="asset-date" class="mt-1 block w-full border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                        </div>
+                        <button id="add-asset-btn" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 font-medium">
+                            Adicionar Ativo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Seção de Ativos na Carteira -->
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Minha Carteira</h2>
+                    <div id="portfolio-list" class="space-y-3 max-h-96 overflow-y-auto">
+                        <p class="text-gray-500 dark:text-gray-400">Nenhum ativo na carteira ainda.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna do Gráfico e Resumo -->
+            <div class="lg:col-span-2">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Rentabilidade Comparada</h2>
+                        <div class="flex items-center space-x-2">
+                             <div id="loader" class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-6 w-6" style="display: none;"></div>
+                             <button id="refresh-btn" type="button" class="bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-600 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm px-4 py-2 font-medium">
+                                Atualizar
+                             </button>
+                            <select id="time-range" class="block w-full border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                <option value="30">Últimos 30 dias</option>
+                                <option value="90">Últimos 90 dias</option>
+                                <option value="180">Últimos 6 meses</option>
+                                <option value="365" selected>Último Ano</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="h-96">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                     <div id="summary" class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-center">
+                        <!-- Resumos de performance serão preenchidos aqui -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Caixa de Alerta Customizada -->
+    <div id="custom-alert" class="fixed inset-0 bg-black bg-opacity-60 items-center justify-center hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-11/12 md:max-w-md mx-auto transform transition-all scale-95 opacity-0" id="alert-box">
+            <div class="flex items-start">
+                <div class="flex-shrink-0">
+                     <svg class="h-6 w-6 text-yellow-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <div class="ml-4 flex-grow">
+                    <h3 class="text-lg font-bold text-gray-800 dark:text-white">Aviso</h3>
+                    <div id="alert-message-container" class="text-sm text-gray-600 dark:text-gray-400 mt-2 space-y-2"></div>
+                </div>
+            </div>
+            <div class="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
+                <button type="button" id="close-alert-btn" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">
+                    Entendido
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Link para seu arquivo JavaScript local -->
+    <script src="script.js" type="module"></script>
+</body>
+</html>
